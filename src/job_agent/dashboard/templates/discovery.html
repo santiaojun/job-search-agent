@@ -1,0 +1,58 @@
+{% extends "base.html" %}{% block body %}
+{% set t = f.total %}
+<h2>Discovery diagnostics <span class="muted">(postings first seen in the last {{ days }} day{{ 's' if days > 1 }}; refreshed at most every 2 minutes)</span></h2>
+<p class="muted">Window:
+{% for d in (1, 3, 7, 14) %}<a href="/discovery?days={{ d }}" class="{{ 'on' if d == days }}">{{ d }} d</a>{% if not loop.last %} · {% endif %}{% endfor %}
+· Last successful scan: <b>{{ f.last_successful_scan or "none in window" }}</b> (UTC)</p>
+
+<div class="grid">
+<div class="tile">Boards configured<b>{{ f.boards_configured }}</b><span class="muted">+ {{ f.lists_configured }} lists / regional feeds</span></div>
+<div class="tile">Sources scanned<b>{{ f.sources_scanned }}</b><span class="muted">{{ f.failed_sources|length }} failed or blocked</span></div>
+<div class="tile">Discovered<b>{{ t.discovered }}</b><span class="muted">{{ t.duplicates }} near-duplicates · {{ t.already_applied }} already applied</span></div>
+<div class="tile">Qualified<b>{{ t.qualified }}</b><span class="muted">{{ t.backlog }} in the lightweight backlog (no resume yet)</span></div>
+<div class="tile">Selected / prepared<b>{{ t.selected_or_prepared }}</b><span class="muted">daily target {{ target }}</span></div>
+</div>
+
+<h3>Funnel</h3>
+<table>
+<tr><th>Step</th><th>Count</th><th>Meaning</th></tr>
+<tr><td>Discovered</td><td>{{ t.discovered }}</td><td>in-scope postings first seen in the window (titles outside software / AI / data / cloud / solutions engineering are dropped at fetch)</td></tr>
+<tr><td>Near-duplicates</td><td>{{ t.duplicates }}</td><td>same employer, title and location with a nearly identical description (kept, linked, never applied to twice)</td></tr>
+<tr><td>Already applied</td><td>{{ t.already_applied }}</td><td>submitted or confirmed before</td></tr>
+{% for g, n in t.excluded.items() %}<tr><td>Excluded: {{ g|replace('_', ' ') }}</td><td>{{ n }}</td><td></td></tr>{% endfor %}
+<tr><td>Closed</td><td>{{ t.closed }}</td><td>no longer listed by the employer</td></tr>
+<tr><td>Posted ≤ 24 h</td><td>{{ t.fresh_24h }}</td><td>stated ATS or board publication time</td></tr>
+<tr><td>Posted 24–72 h</td><td>{{ t.fallback_72h }}</td><td>{% if 72 in fallback %}used only when the 24 h windows leave a shortage, labelled "fallback"{% else %}fallback off{% endif %}</td></tr>
+<tr><td>Posted 3–7 days</td><td>{{ t.fallback_7d }}</td><td>{% if 168 in fallback %}last fallback, only for strong matches, labelled{% else %}fallback off{% endif %}</td></tr>
+<tr><td>Older or undated</td><td>{{ t.stale_or_undated }}</td><td>not selected by the dated windows</td></tr>
+<tr><td>… of which undated but officially open</td><td>{{ t.undated_open }}</td><td>lowest-priority stage: labelled "date unknown, officially open"</td></tr>
+<tr><td>Qualified</td><td>{{ t.qualified }}</td><td>eligible tier and dated within 7 days</td></tr>
+<tr><td>Selected / prepared</td><td>{{ t.selected_or_prepared }}</td><td></td></tr>
+</table>
+
+<h3>By country</h3>
+<div style="overflow-x:auto"><table>
+<tr><th>Country</th><th>Target</th><th>Boards (local / US-company offices)</th><th>Scanned</th><th>Failed</th><th>Last OK scan</th>
+<th>Discovered</th><th>from US-company offices</th><th>Dup</th><th>Applied</th><th>Excluded (top reasons)</th>
+<th>≤24 h</th><th>24–72 h</th><th>3–7 d</th><th>Older/undated</th><th>Undated, officially open</th><th>Qualified</th><th>Backlog</th><th>Grad programmes</th><th>Prepared</th></tr>
+{% for c in f.countries %}
+<tr><td><b>{{ c.country }}</b></td><td>{{ quotas.get(c.country, '—') if c.country != 'US' else 'US pool' }}</td>
+<td>{{ c.sources_configured }} ({{ c.sources_local }} / {{ c.sources_us_office }})</td><td>{{ c.sources_scanned }}</td>
+<td>{{ c.sources_failed }}</td><td>{{ (c.last_successful_scan or '—')[:16] }}</td>
+<td>{{ c.discovered }}</td><td>{{ c.from_us_offices }}</td><td>{{ c.duplicates }}</td><td>{{ c.already_applied }}</td>
+<td>{% for g, n in c.excluded.items() %}{% if loop.index <= 3 %}{{ g|replace('_', ' ') }} {{ n }}{% if not loop.last and loop.index < 3 %}; {% endif %}{% endif %}{% endfor %}</td>
+<td>{{ c.fresh_24h }}</td><td>{{ c.fallback_72h }}</td><td>{{ c.fallback_7d }}</td><td>{{ c.stale_or_undated }}</td><td>{{ c.undated_open }}</td>
+<td><b>{{ c.qualified }}</b></td><td>{{ c.backlog }}</td><td>{{ c.grad_programs }}</td><td>{{ c.selected_or_prepared }}</td></tr>
+{% endfor %}
+</table></div>
+<p class="muted">"US-company offices": boards where at least 30 % of postings are in the US (an international office of a US employer). A country with few local boards or no successful scans is a coverage gap, not evidence that no jobs exist.</p>
+
+<h3>Failed or blocked sources</h3>
+{% if f.failed_sources %}<table><tr><th>Source</th><th>Last error</th></tr>{% for s in f.failed_sources %}<tr><td>{{ s.source }}</td><td>{{ s.error }}</td></tr>{% endfor %}</table>{% else %}<p class="muted">None in the window.</p>{% endif %}
+{% if f.sources_never_scanned_in_window %}<p class="muted">Configured but not scanned in the window: {{ f.sources_never_scanned_in_window|join(', ') }}</p>{% endif %}
+
+<h3>Open graduate / 2027 programmes <span class="muted">(separate list, any age; never auto-selected; re-checked before use)</span></h3>
+{% if grad %}<table><tr><th>Country</th><th>Employer</th><th>Title</th><th>Posted / first seen</th><th>Tier</th></tr>
+{% for g in grad %}<tr><td>{{ g.country }}</td><td>{{ g.employer }}</td><td>{% if g.canonical_apply_url %}<a href="{{ g.canonical_apply_url }}" target="_blank" rel="noopener noreferrer">{{ g.title }}</a>{% else %}{{ g.title }}{% endif %}</td><td>{% if g.posted_at %}{{ g.posted_at[:10] }}{% else %}<span class="muted">publication unknown; first seen {{ (g.first_seen_at or '')[:10] }}</span>{% endif %}{% if g.deadline %}<div class="small">deadline {{ g.deadline }}</div>{% endif %}</td><td>{{ g.tier or '—' }}</td></tr>{% endfor %}
+</table>{% else %}<p class="muted">None found yet.</p>{% endif %}
+{% endblock %}

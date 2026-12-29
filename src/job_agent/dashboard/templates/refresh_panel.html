@@ -1,0 +1,22 @@
+{% if rp %}{% if rp.error %}<p class="muted">{{ rp.error }}</p>{% else %}
+<div class="refresh-grid">
+{% for mode, title, button in [("discovery", "Job discovery", "Refresh Jobs Now"), ("outreach", "Startup outreach", "Refresh Startup Outreach")] %}{% set p = rp[mode] %}
+<div class="refresh-box" data-mode="{{ mode }}" data-state="{{ p.state }}">
+  <div class="refresh-head"><b>{{ title }}</b>
+    <span class="pill {{ 'prep' if p.running else ('done' if p.state == 'done' else ('unk' if p.state in ('skipped', 'paused', 'failed') else '')) }}">{{ p.state }}{% if p.trigger %} ({{ p.trigger }}){% endif %}</span>
+    <form method="post" action="/refresh/{{ mode }}" class="inline"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="back" value="{{ back or path or '/' }}">
+      <button class="primary" {{ 'disabled' if p.running }} title="{{ 'A pass is running' if p.running else 'Runs one pass now with the same guards as the scheduled pass' }}">{{ button }}</button></form>
+  </div>
+  <div class="kv small">
+    <span class="muted">Last successful refresh</span><span>{{ p.last_success or 'none yet' }}</span>
+    <span class="muted">Next scheduled refresh</span><span>{{ p.next or '-' }}{% if p.next_note %} <span class="muted">({{ p.next_note }})</span>{% endif %}</span>
+    {% if p.running %}<span class="muted">Started</span><span>{{ p.started }}</span>{% endif %}
+    <span class="muted">{{ 'Current progress' if p.running else 'Last result' }}</span><span>{{ p.progress or '-' }}</span>
+    <span class="muted">{{ 'New jobs found' if mode == 'discovery' else 'New records / drafts' }}</span><span>{{ p.found or '-' }}</span>
+    <span class="muted">Blocking reason</span><span>{% if p.blockers %}{% for b in p.blockers %}<div class="warn">{{ b }}</div>{% endfor %}{% else %}none{% endif %}</span>
+  </div>
+</div>
+{% endfor %}
+</div>
+<p class="muted small">Times: California (America/Los_Angeles), with Windows local time. A refresh never submits an application and never sends email; outreach creates Gmail drafts only.</p>
+{% endif %}{% endif %}

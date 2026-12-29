@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block body %}
+<h2>Settings <span class="muted">(read-only; change config/preferences.yaml or the local override)</span></h2>
+<div class="kv">{% for k, val in safe.items() %}<div>{{ k }}</div><div>{{ val }}</div>{% endfor %}</div>
+<h3>Audit log (latest 50 changes)</h3>
+<table><tr><th>Time</th><th>Actor</th><th>Action</th><th>Entity</th><th>Id</th></tr>{% for a in audit %}<tr><td>{{ a.ts }}</td><td>{{ a.actor }}</td><td>{{ a.action }}</td><td>{{ a.entity }}</td><td><code>{{ a.entity_id }}</code></td></tr>{% endfor %}</table>
+{% endblock %}

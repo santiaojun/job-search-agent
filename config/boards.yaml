@@ -1,0 +1,76 @@
+# Public job boards read through the official, documented ATS job-board APIs (verified to resolve on
+# 2026-12-08 with one read-only GET each). General list only; personal target companies go in the
+# gitignored profile/boards.yaml with the same format. Countries come from each posting's location.
+# Fields: ats (greenhouse|lever|ashby), board (token), employer (display name), eu (lever EU host).
+boards:
+  # US-heavy, frequent new-grad / early-career hiring
+  - {ats: greenhouse, board: stripe, employer: Stripe}
+  - {ats: greenhouse, board: figma, employer: Figma}
+  - {ats: greenhouse, board: robinhood, employer: Robinhood}
+  - {ats: greenhouse, board: scaleai, employer: Scale AI}
+  - {ats: greenhouse, board: discord, employer: Discord}
+  - {ats: lever, board: palantir, employer: Palantir}
+  - {ats: ashby, board: ramp, employer: Ramp}
+  - {ats: ashby, board: notion, employer: Notion}
+  # Netherlands / Germany / Japan / Ireland / UK presence
+  - {ats: greenhouse, board: adyen, employer: Adyen}
+  - {ats: greenhouse, board: celonis, employer: Celonis}
+  - {ats: greenhouse, board: contentful, employer: Contentful}
+  - {ats: greenhouse, board: sumup, employer: SumUp}
+  - {ats: greenhouse, board: helsing, employer: Helsing}
+  - {ats: greenhouse, board: hellofresh, employer: HelloFresh}
+  - {ats: greenhouse, board: elastic, employer: Elastic}
+  - {ats: greenhouse, board: gitlab, employer: GitLab}
+  - {ats: lever, board: woven-by-toyota, employer: Woven by Toyota}
+  - {ats: lever, board: spotify, employer: Spotify}
+  - {ats: ashby, board: mollie, employer: Mollie}
+  - {ats: ashby, board: deepl, employer: DeepL}
+  # Added 2026-12-08 after a read-only probe: boards that list early-career titles (Engineer I, New Grad,
+  # Graduate, Junior...) or have DE/NL/JP engineering roles. Boards with only mid-level US roles were left out
+  # on purpose (they would only add P3 volume).
+  # US early-career
+  - {ats: greenhouse, board: jumptrading, employer: Jump Trading}
+  - {ats: greenhouse, board: affirm, employer: Affirm}
+  - {ats: greenhouse, board: samsara, employer: Samsara}
+  - {ats: greenhouse, board: janestreet, employer: Jane Street}
+  - {ats: greenhouse, board: newsbreak, employer: NewsBreak}
+  - {ats: greenhouse, board: towerresearchcapital, employer: Tower Research Capital}
+  - {ats: greenhouse, board: sigmacomputing, employer: Sigma Computing}
+  - {ats: greenhouse, board: flexport, employer: Flexport}
+  - {ats: greenhouse, board: gusto, employer: Gusto}
+  - {ats: greenhouse, board: instacart, employer: Instacart}
+  - {ats: ashby, board: perplexity, employer: Perplexity}
+  # Germany
+  - {ats: greenhouse, board: raisin, employer: Raisin}
+  - {ats: greenhouse, board: flix, employer: Flix}
+  - {ats: greenhouse, board: isaraerospace, employer: Isar Aerospace}
+  - {ats: greenhouse, board: staffbase, employer: Staffbase}
+  - {ats: greenhouse, board: trivago, employer: trivago}
+  - {ats: greenhouse, board: n26, employer: N26}
+  - {ats: ashby, board: enpal, employer: Enpal}
+  - {ats: ashby, board: getyourguide, employer: GetYourGuide}
+  - {ats: ashby, board: parloa, employer: Parloa}
+  - {ats: ashby, board: n8n, employer: n8n}
+  - {ats: ashby, board: langdock, employer: Langdock}
+  # Netherlands
+  - {ats: greenhouse, board: imc, employer: IMC Trading}
+  - {ats: greenhouse, board: flowtraders, employer: Flow Traders}
+  - {ats: greenhouse, board: catawiki, employer: Catawiki}
+  - {ats: ashby, board: bitvavo, employer: Bitvavo}
+  # Japan (few Japanese employers use a public ATS API; TokyoDev feed + manual import cover the rest)
+  - {ats: greenhouse, board: paypay, employer: PayPay}
+  - {ats: lever, board: mujininc, employer: MUJIN}
+  # added 2026-12-08 (read-only probe; each token returned 200 with Japan/NL/DE engineering roles)
+  - {ats: lever, board: tx-inc.com, employer: Telexistence}
+  - {ats: lever, board: tektome, employer: Tektome}
+  - {ats: lever, board: netlight, employer: Netlight}
+  - {ats: lever, board: tomtom, employer: TomTom, eu: true}
+  - {ats: greenhouse, board: traderepublicbank, employer: Trade Republic}
+  - {ats: lever, board: sonarsource, employer: SonarSource}
+  # added 2026-12-16: verified with one read-only GET each; boards with current 2027-grad / junior roles
+  - {ats: greenhouse, board: wehrtyou, employer: Hudson River Trading}
+  - {ats: greenhouse, board: akunacapital, employer: Akuna Capital}
+  - {ats: greenhouse, board: optiverus, employer: Optiver}
+  - {ats: greenhouse, board: waymo, employer: Waymo}
+  - {ats: greenhouse, board: riotgames, employer: Riot Games}
+  - {ats: ashby, board: benchling, employer: Benchling}

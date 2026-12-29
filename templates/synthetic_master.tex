@@ -1,0 +1,323 @@
+
+\documentclass[letterpaper,10pt]{article}
+
+% =========================================
+%                 PACKAGES
+% =========================================
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+
+\usepackage[
+    letterpaper,
+    top=0.40in,
+    bottom=0.40in,
+    left=0.48in,
+    right=0.48in
+]{geometry}
+
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{fancyhdr}
+\usepackage[english]{babel}
+\usepackage{tabularx}
+\usepackage{xcolor}
+
+\input{glyphtounicode}
+
+% =========================================
+%                PAGE SETUP
+% =========================================
+
+\pagestyle{fancy}
+\fancyhf{}
+
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\urlstyle{same}
+\raggedright
+\raggedbottom
+
+\setlength{\tabcolsep}{0pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+
+\linespread{0.97}
+
+\pdfgentounicode=1
+
+% =========================================
+%            SECTION FORMATTING
+% =========================================
+
+\titleformat{\section}
+  {\large\bfseries\scshape\raggedright}
+  {}{0em}{}
+  [\color{black}\titlerule]
+
+\titlespacing*{\section}{0pt}{5pt}{3pt}
+
+% =========================================
+%             CUSTOM COMMANDS
+% =========================================
+
+% Individual bullet point
+\newcommand{\resumeItem}[1]{%
+  \item {\small #1}%
+}
+
+% Education and professional experience
+\newcommand{\resumeSubheading}[4]{%
+  \item
+  \begin{tabularx}{\linewidth}{@{}Xr@{}}
+    \textbf{#1} & {\small #2} \\
+    {\small\textit{#3}} &
+    {\small\textit{#4}} \\
+  \end{tabularx}%
+  \par\nobreak\vspace{-1pt}%
+}
+
+% Project name, GitHub URL, date, technology stack
+\newcommand{\resumeProjectHeading}[4]{%
+  \item
+  \begin{tabularx}{\linewidth}{@{}Xr@{}}
+    {\small
+    \textbf{\href{#2}{\underline{#1}}}
+    $|$ \textit{#4}}
+    & {\small #3} \\
+  \end{tabularx}%
+  \par\nobreak\vspace{1pt}%
+}
+
+% Outer list: education, experience and projects
+\newcommand{\resumeSubHeadingListStart}{%
+  \begin{itemize}[
+    leftmargin=0pt,
+    label={},
+    itemsep=8pt,
+    topsep=0pt,
+    parsep=0pt,
+    partopsep=0pt
+  ]%
+}
+
+\newcommand{\resumeSubHeadingListEnd}{%
+  \end{itemize}%
+}
+
+% Inner list: bullet points
+\newcommand{\resumeItemListStart}{%
+  \begin{itemize}[
+    leftmargin=0.16in,
+    label=\textbullet,
+    itemsep=0pt,
+    topsep=1pt,
+    parsep=0pt,
+    partopsep=0pt
+  ]%
+}
+
+\newcommand{\resumeItemListEnd}{%
+  \end{itemize}%
+}
+
+% =========================================
+%                  RESUME
+% =========================================
+
+\begin{document}
+
+% =========================================
+%                  HEADER
+% =========================================
+
+\begin{center}
+
+    {\Huge\bfseries Alex Example}
+
+    \vspace{3pt}
+
+    \small
+    Open to relocate
+    $|$
+    555-010-0000
+    $|$
+    \href{mailto:alex@example.org}
+    {alex@example.org}
+    $|$
+    \href{https://www.example.org/in/alex}
+    {\underline{LinkedIn}}
+    $|$
+    \href{https://example.org/alex}
+    {\underline{GitHub}}
+
+\end{center}
+
+\vspace{-9pt}
+
+% =========================================
+%                 EDUCATION
+% =========================================
+
+\section{Education}
+
+\resumeSubHeadingListStart
+
+\resumeSubheading
+  {Example State University}
+  {Springfield, ST}
+  {M.S. in Computer Science}
+  {Sep. 2028 -- Jun. 2030}
+
+\resumeItemListStart
+
+\resumeItem{
+  Relevant Coursework: Algorithms, Distributed Systems, Machine Learning.
+}
+
+\resumeItemListEnd
+
+\resumeSubheading
+  {Sample College}
+  {Shelbyville, ST}
+  {B.S. in Information Science}
+  {Sep. 2019 -- Jun. 2023}
+
+\resumeSubHeadingListEnd
+
+% =========================================
+%              TECHNICAL SKILLS
+% =========================================
+
+\section{Technical Skills}
+
+{\small
+
+\textbf{Programming Languages:}
+Python, Java, SQL, TypeScript \\
+
+\textbf{Backend \& Frontend:}
+FastAPI, Spring Boot, React, RESTful APIs \\
+
+\textbf{Databases:}
+PostgreSQL, Redis \\
+
+\textbf{Cloud \& DevOps:}
+AWS, Docker, Terraform, Git \\
+
+\textbf{AI \& Machine Learning:}
+LLM APIs, PyTorch, Model Evaluation
+
+}
+
+% =========================================
+%           PROFESSIONAL EXPERIENCE
+% =========================================
+
+\section{Professional Experience}
+
+\resumeSubHeadingListStart
+
+\resumeSubheading
+  {Acme Analytics}
+  {Remote}
+  {Software Engineering Intern}
+  {Jun. 2024 -- Oct. 2024}
+
+\resumeItemListStart
+
+\resumeItem{
+  Built internal reporting APIs using \textbf{Python, FastAPI, and SQL},
+  supporting \textbf{40+ users} and reducing manual reporting effort by \textbf{50\%}.
+}
+
+\resumeItem{
+  Added Redis caching to slow endpoints, reducing latency from \textbf{6s to 1s}.
+}
+
+\resumeItemListEnd
+
+\resumeSubheading
+  {Globex Labs}
+  {Springfield, ST}
+  {Machine Learning Intern}
+  {Jan. 2024 -- May 2024}
+
+\resumeItemListStart
+
+\resumeItem{
+  Evaluated text classifiers with PyTorch on \textbf{12,000 labeled samples} and
+  documented error categories for the product team.
+}
+
+\resumeItemListEnd
+
+\resumeSubHeadingListEnd
+
+% =========================================
+%              SELECTED PROJECTS
+% =========================================
+
+\section{Selected Projects}
+
+\resumeSubHeadingListStart
+
+\resumeProjectHeading
+  {Order Service Demo}
+  {https://example.org/alex/order-service}
+  {Fall 2025}
+  {Java, Spring Boot, Docker, PostgreSQL}
+
+\resumeItemListStart
+
+\resumeItem{
+  Implemented RESTful order and inventory APIs with \textbf{Spring Boot} and PostgreSQL.
+}
+
+\resumeItem{
+  Containerized services with Docker and load-tested \textbf{50,000 requests}.
+}
+
+\resumeItemListEnd
+
+\resumeProjectHeading
+  {Incident Triage Bot}
+  {https://example.org/alex/triage-bot}
+  {Spring 2026}
+  {Python, FastAPI, LLM APIs}
+
+\resumeItemListStart
+
+\resumeItem{
+  Built a FastAPI service that classifies CI failure logs with LLM APIs and opens tickets.
+}
+
+\resumeItem{
+  Added retries, timeouts and a \textbf{20-case} evaluation set to track accuracy.
+}
+
+\resumeItemListEnd
+
+\resumeProjectHeading
+  {Study Planner}
+  {https://example.org/alex/study-planner}
+  {Summer 2025}
+  {TypeScript, React}
+
+\resumeItemListStart
+
+\resumeItem{
+  Designed and built a React planner with user testing across \textbf{8 participants}.
+}
+
+\resumeItemListEnd
+
+\resumeSubHeadingListEnd
+
+% =========================================
+%              END OF DOCUMENT
+% =========================================
+
+\end{document}

@@ -1,0 +1,72 @@
+# Runtime preferences (committed defaults). Personal values belong in the gitignored profile/preferences.local.yaml.
+candidate:
+  expected_graduation: null             # format 'YYYY-MM' (e.g. '2030-06'); set yours in profile/preferences.local.yaml.
+                                        # null: JDs that name graduation years go to review, never rejected
+  expected_graduation_confirmed: false
+  i20_program_end_date: null           # optional (US student visa program end); NOT a work-authorization statement
+  i20_program_end_confirmed: false
+  # Work authorization / sponsorship are never inferred from either date. Unknown => pause.
+  work_authorization: unconfirmed
+  sponsorship_needed: unconfirmed
+  work_authorized_countries: []        # user-confirmed only; e.g. [DE] makes the visa dimension N/A there
+  # Personal values (languages, authorized countries) are set in the gitignored profile/preferences.local.yaml.
+  relocation: true
+  languages: {english: unconfirmed}   # add others locally, e.g. german: professional
+
+search:
+  target_daily_applications: 30
+  initial_candidate_batch: 120
+  replenish_until_target: true
+  freshness_hours: [1, 6, 24, 72, 168, 336, 720]   # publication age; <=24h needs a stated publish time
+  unknown_date_pass: true             # undated / first-seen-only jobs are considered last, never as "new"
+  max_preferred_years: 2              # a REQUIRED minimum above this (3+ years) is rejected; "preferred" years never count
+  countries: [US, NL, DE, JP, IE, UK, CA, AU, NZ]   # daily pool; CN only if explicitly approved
+  us_target_share: 0.60
+  international_target_share: 0.40
+  international_country_quotas: null
+  allow_share_deviation: true
+  allow_unknown_sponsorship: true
+  allow_unknown_language: true
+  allow_unknown_experience: true
+  language_gate_countries: [NL, DE, JP, IE, UK, CA]
+  international_priority_countries: [NL, DE, JP]   # ordered first within a tier; no quota
+  internships: false
+  timezone: America/Los_Angeles
+
+execution:
+  dry_run: true
+  submit_mode: human_only
+  resume_engine: codex                # production engine. `--engine deterministic` is an explicit offline
+                                      # dry-run choice (NOT tailored); a config value can never select it
+  max_resume_attempts: 2
+  max_browser_attempts: 1
+  max_daily_engine_calls: null        # null => no Codex/Claude calls unless --max-engine-calls given
+                                      # (fail closed). The user's approved budget is set in the gitignored
+                                      # profile/preferences.local.yaml; cache hits never count against it
+  max_daily_paid_usd: null
+  engine_timeout_s: 600
+  concurrency: 1
+
+pdf:
+  backend: auto                       # auto | local | overleaf | manual
+  latex_bin_dir: ''
+  compile_timeout_s: 120
+  baseline_pdf: baseline/overleaf_baseline.pdf
+  baseline_fingerprint: baseline/fingerprint.json
+  position_tolerance_pt: 0.75
+  max_glue_shift_pt: 6.0          # rigid shift of the locked block from TeX glue shrink/stretch
+
+paths:
+  template: templates/master.tex
+  skill: skills/resume-tailoring/SKILL.md
+  facts: profile/facts.yaml
+  db: data/jobs.sqlite3
+  runs: runs
+
+browser:
+  # Reuse an installed browser via Playwright channel (bundled chromium-1248 does not match playwright 1.65.2).
+  channel: chrome                     # chrome | msedge | bundled
+  profiles_dir: browser_profiles      # persistent, gitignored, one dir per site
+  headless: false                     # human review needs a visible window
+  screenshot_each_step: true
+  max_step_retries: 2

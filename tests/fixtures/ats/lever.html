@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Example Robotics - Junior Cloud Engineer</title></head>
+<body>
+<!-- Synthetic page shaped like a hosted Lever apply page. Fictional company, no real data. -->
+<div class="posting-headline"><h2>Junior Cloud Engineer</h2><div class="posting-categories"><div class="location">Berlin, Germany</div></div></div>
+<p>Example Robotics is hiring in Berlin. English is our working language.</p>
+<form class="application-form" id="application-form" action="/apply" method="post" enctype="multipart/form-data">
+  <ul>
+    <li class="application-question"><label><div class="application-label">Resume/CV <span class="required">✱</span></div>
+      <input type="file" name="resume" required></label></li>
+    <li class="application-question"><label><div class="application-label">Full name ✱</div><input type="text" name="name" required></label></li>
+    <li class="application-question"><label><div class="application-label">Email ✱</div><input type="email" name="email" required></label></li>
+    <li class="application-question"><label><div class="application-label">Phone</div><input type="text" name="phone"></label></li>
+    <li class="application-question"><label><div class="application-label">Current company</div><input type="text" name="org"></label></li>
+    <li class="application-question"><label><div class="application-label">GitHub URL</div><input type="text" name="urls[GitHub]"></label></li>
+  </ul>
+  <div class="application-question custom-question">
+    <div class="application-label">Are you authorized to work in Germany? ✱</div>
+    <ul data-required="true">
+      <li><label><input type="radio" name="cards[0][field0]" value="Yes" required> Yes</label></li>
+      <li><label><input type="radio" name="cards[0][field0]" value="No"> No</label></li>
+    </ul>
+  </div>
+  <div class="application-question"><label><div class="application-label">Additional information</div><textarea name="comments"></textarea></label></div>
+  <div class="application-question consent"><label><input type="checkbox" name="consent" required> I agree to the privacy policy and consent to the processing of my data ✱</label></div>
+  <button type="submit" class="postings-btn" id="btn-submit">Submit application</button>
+</form>
+<script>window.CONFIRM_TEXT = 'Application submitted!';</script>
+<script src="/common.js"></script>
+</body></html>

@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% block body %}
+<h2>Resume Library</h2>
+<p><a href="/resumes?usage=1">Storage usage</a> · <a href="/resumes?dryrun=1">Cleanup dry run</a>
+<span class="muted">(dry run only here; deleting needs <code>python -m job_agent cleanup --apply --yes</code>)</span></p>
+{% if report_text %}<pre>{{ report_text }}</pre>{% endif %}
+{% if plan %}<h3>Cleanup dry run: {{ plan.delete_files }} file(s), {{ '%.1f' % (plan.delete_bytes / 1048576) }} MB would be deleted; {{ plan.protected_files }} protected</h3>
+<table><tr><th>Kind</th><th>Files</th><th>MB</th></tr>{% for k, b in plan.by_kind.items() %}<tr><td>{{ k }}</td><td>{{ b.files }}</td><td>{{ '%.1f' % (b.bytes / 1048576) }}</td></tr>{% endfor %}</table>
+<details><summary>Files</summary>{% for i in plan.delete[:200] %}<div>− {{ i.path }} <span class="muted">({{ i.reason }})</span></div>{% endfor %}
+{% for i in plan.protected[:200] %}<div>= {{ i.path }} <span class="muted">({{ i.reason }})</span></div>{% endfor %}</details>{% endif %}
+<table><tr><th>Family</th><th>Content hash</th><th>Source job</th><th>Experience / tier</th><th>Shared by (reuse history)</th><th></th></tr>
+{% for e in idx %}<tr><td>{{ e.family }}</td><td><code>{{ e.pdf_hash[:12] }}</code></td><td><code>{{ e.job_id }}</code> {{ e.employer }}</td>
+<td>{{ e.experience }} / {{ e.tier or '' }}</td><td>{{ e.shared_by|length }}: {% for j in e.shared_by[:8] %}<code>{{ j }}</code> {% endfor %}</td>
+<td><a href="/resume-file/{{ e.pdf_hash }}" target="_blank">preview</a></td></tr>
+{% else %}<tr><td colspan="6" class="muted">No validated resumes yet.</td></tr>{% endfor %}</table>
+{% endblock %}

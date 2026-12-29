@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html><head><title>Software Engineer, Platform (New Grad 2027) @ Example Robotics</title>
+<style>
+  .sr { position: absolute; opacity: 0; width: 0; height: 0; }       /* styled radios: input hidden, label shown */
+  .pill { display: inline-block; padding: 4px 10px; border: 1px solid #999; cursor: pointer; }
+  [role=radio] { display: inline-block; padding: 4px 10px; border: 1px solid #999; cursor: pointer; }
+  [role=radio][aria-checked=true] { background: #036; color: #fff; }
+  ._active_x1 { background: #036; color: #fff; }
+</style></head>
+<body>
+<h1>Software Engineer, Platform (New Grad 2027)</h1><p>Example Robotics</p>
+<form id="app" action="/coverage/submit" method="post">
+  <div class="_fieldEntry"><label class="_required_a" for="fn">Legal First Name *</label><input id="fn" name="fn" required></div>
+  <div class="_fieldEntry"><label for="pn">Preferred First &amp; Last Name *</label><input id="pn" name="pn" required></div>
+  <div class="_fieldEntry"><label for="cv">Resume *</label><input id="cv" name="cv" type="file" required></div>
+
+  <fieldset class="_fieldEntry"><legend class="_required_a">What is your ancitipated graduation season? *</legend>
+    <input class="sr" type="radio" name="grad" id="g1" value="f26"><label class="pill" for="g1">Fall 2026</label>
+    <input class="sr" type="radio" name="grad" id="g2" value="s27"><label class="pill" for="g2">Spring 2027</label>
+    <input class="sr" type="radio" name="grad" id="g3" value="u27"><label class="pill" for="g3">Summer 2027</label>
+  </fieldset>
+
+  <div class="_fieldEntry"><label class="_required_a" id="offl">Which Example office would you prefer to work from? *</label>
+    <div role="radiogroup" aria-labelledby="offl">
+      <div role="radio" aria-checked="false" tabindex="0">San Francisco</div>
+      <div role="radio" aria-checked="false" tabindex="0">New York</div>
+    </div></div>
+
+  <div class="_fieldEntry"><label class="_required_a">Are you willing to relocate? *</label>
+    <div class="_yesno"><button type="button" class="_opt">Yes</button><button type="button" class="_opt">No</button></div></div>
+
+  <div class="_fieldEntry"><label for="tr">Are you willing to travel? *</label>
+    <select id="tr" name="tr" required><option value="">Select...</option><option>Yes</option><option>No</option></select></div>
+
+  <div class="_fieldEntry"><label for="sd">When can you start? *</label><input id="sd" name="sd" required></div>
+
+  <!-- untyped buttons inside a form are SUBMIT buttons: must never be detected or clicked -->
+  <div class="_fieldEntry"><label>Have you worked here before?</label>
+    <div><button class="_opt">Yes</button><button class="_opt">No</button></div></div>
+
+  <fieldset class="_fieldEntry"><legend class="_required_a">Will you now or in the future require visa sponsorship? *</legend>
+    <label><input type="radio" name="sp" value="y" required>Yes</label><label><input type="radio" name="sp" value="n">No</label></fieldset>
+
+  <fieldset class="_fieldEntry"><legend class="_required_a">We use Metaview, an AI notetaking tool, to streamline interviews by recording and summarizing them. *</legend>
+    <label><input type="radio" name="mv" value="y" required>Yes</label><label><input type="radio" name="mv" value="n">No</label></fieldset>
+
+  <fieldset class="_fieldEntry"><legend>Are you a member of, or involved with, any of the following communities?</legend>
+    <label><input type="checkbox" name="c1">Women in Tech</label><label><input type="checkbox" name="c2">ColorStack</label></fieldset>
+
+  <div class="_fieldEntry"><label for="jf">What's your favorite junk food?</label><input id="jf" name="jf"></div>
+
+  <div class="_fieldEntry"><label for="wy">Why are you excited to join us at Example Robotics? *</label>
+    <textarea id="wy" name="wy" required></textarea></div>
+
+  <button type="submit" id="submit">Submit Application</button>
+</form>
+<script>
+  window.submitted = false;
+  document.getElementById("app").addEventListener("submit", e => { e.preventDefault(); window.submitted = true; });
+  document.querySelectorAll("[role=radio]").forEach(r => r.addEventListener("click", () => {
+    r.parentElement.querySelectorAll("[role=radio]").forEach(x => x.setAttribute("aria-checked", "false"));
+    r.setAttribute("aria-checked", "true");
+  }));
+  document.querySelectorAll("._yesno button").forEach(b => b.addEventListener("click", () => {
+    b.parentElement.querySelectorAll("button").forEach(x => x.classList.remove("_active_x1"));
+    b.classList.add("_active_x1");
+  }));
+  // the human already typed this before the tool ran: it must be kept
+  document.getElementById("pn").value = "Typed By Human";
+</script>
+</body></html>

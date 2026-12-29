@@ -1,0 +1,89 @@
+{% extends "base.html" %}{% from "macros.html" import v, link %}{% block body %}
+<h2>Startup Outreach</h2>
+<section class="panel" id="refresh-panel" data-back="{{ path }}">{% include "refresh_panel.html" %}</section>
+{% if src_stats %}<details class="panel" open><summary><b>Sources</b> <span class="muted">startup leads per source (all time): companies discovered, openings verified on a public/official page, qualified (score and eligibility), records created, Gmail drafts, duplicates, main rejection reasons</span></summary>
+<table><tr><th>Source</th><th>Companies</th><th>Verified openings</th><th>Qualified</th><th>Records</th><th>Gmail drafts</th><th>No contact (apply link)</th><th>Duplicates</th><th>Unresolved</th><th>Top rejection reasons</th></tr>
+{% for s in src_stats %}<tr><td>{{ s.label }}</td><td>{{ s.companies }}</td><td>{{ s.openings }}</td><td>{{ s.qualified }}</td><td>{{ s.picked }}</td><td>{{ s.drafts }}</td><td>{{ s.manual }}</td><td>{{ s.duplicates }}</td><td>{{ s.unresolved }}</td>
+<td class="muted">{% for reason, n in s.reasons %}{{ reason }} ({{ n }}){{ '; ' if not loop.last }}{% endfor %}</td></tr>{% endfor %}</table>
+<p class="muted">Handshake, Wellfound, LinkedIn, Built In and Welcome to the Jungle count only from alert emails in your Gmail (their sites are never fetched). Product Hunt is exploratory. Manual import: put a CSV (url, company, website, title, note) in data/outreach_research/inbox/.</p></details>{% endif %}
+<form method="get" action="/outreach">
+<select name="day"><option value="">all days</option>{% for d in days %}<option {{ 'selected' if d == day }}>{{ d }}</option>{% endfor %}</select>
+<input type="text" name="company" placeholder="company" value="{{ f.company or '' }}">
+<input type="text" name="country" placeholder="country (e.g. US)" value="{{ f.country or '' }}">
+<select name="category"><option value="">any category</option>{% for c in CATEGORIES %}<option {{ 'selected' if f.category == c }}>{{ c }}</option>{% endfor %}</select>
+<select name="review_status"><option value="">any status</option>{% for c in ['RESEARCH','READY_FOR_DRAFT','DRAFTED_LOCAL','DRAFTED_GMAIL','NEEDS_CORRECTION','CLOSED'] %}<option {{ 'selected' if f.review_status == c }}>{{ c }}</option>{% endfor %}</select>
+<select name="sponsorship"><option value="">any sponsorship</option>{% for c in ['Yes','No','Unknown'] %}<option {{ 'selected' if f.sponsorship == c }}>{{ c }}</option>{% endfor %}</select>
+<input type="text" name="role_family" placeholder="role family" value="{{ f.role_family or '' }}">
+<select name="source"><option value="">any source</option>{% for s in sources %}<option {{ 'selected' if f.source == s }}>{{ s }}</option>{% endfor %}</select>
+<select name="archived"><option value="hide" {{ 'selected' if archived == 'hide' }}>active only</option><option value="all" {{ 'selected' if archived == 'all' }}>include archived</option><option value="only" {{ 'selected' if archived == 'only' }}>archived only</option></select>
+<select name="view"><option value="cards" {{ 'selected' if view == 'cards' }}>cards</option><option value="table" {{ 'selected' if view == 'table' }}>table</option></select>
+<button>Filter</button></form>
+<form method="post" action="/outreach/export" style="margin:8px 0"><input type="hidden" name="csrf" value="{{ csrf }}">
+<input type="hidden" name="day" value="{{ day }}"><button>Export Markdown{{ ' for ' ~ day if day }}</button>
+<span class="muted">startup_outreach/daily_reports/ and MASTER_TRACKER.md are generated from the database.</span></form>
+<p class="muted">There is no Send button. Open the Gmail draft, check everything, and send it yourself.</p>
+{% if view == 'table' %}
+<table><tr><th>#</th><th>Day</th><th>Company</th><th>Category</th><th>Hiring</th><th>Contact</th><th>Email</th><th>Score</th><th>Review</th><th>Sent</th><th>Reply</th><th>Follow-up</th><th>Draft</th></tr>
+{% for r in rows %}<tr><td>{{ loop.index }}</td><td>{{ r.day }}</td><td><a href="#{{ r.id }}">{{ r.company }}</a></td>
+<td><span class="tag {{ r.category }}">{{ r.category }}</span></td><td>{{ r.hiring_status }}</td>
+<td>{{ v(r.contact_name) }}</td><td>{{ v(r.contact_email) }}</td><td>{{ v(r.match_score) }}</td><td>{{ r.review_status }}</td>
+<td>{{ r.sent_status }}</td><td>{{ r.reply_status }}</td><td>{{ r.followup_status }}</td><td>{{ link(r.draft_link, r.draft_id) }}</td></tr>{% endfor %}</table>
+{% else %}
+{% for r in rows %}
+<details class="card" id="{{ r.id }}"><summary>{{ loop.index }}. {{ r.company }} <span class="tag {{ r.category }}">{{ r.category }}</span>
+<span class="muted">{{ r.hiring_status }} · {{ r.review_status }} · sent {{ r.sent_status }} · reply {{ r.reply_status }}{% if r.archived_at %} · archived {{ r.archive_reason }}{% endif %}</span></summary>
+<div class="kv">
+<div>Outreach / company id</div><div><code>{{ r.id }}</code> / <code>{{ r.company_id }}</code></div>
+<div>Website</div><div>{{ link(r.website) }}</div>
+<div>Careers page</div><div>{{ link(r.careers_url) }}</div>
+<div>Company LinkedIn</div><div>{{ link(r.linkedin_url) }}</div>
+<div>Product</div><div>{{ v(r.product) }}</div>
+<div>Location</div><div>{{ v(r.location) }} ({{ v(r.country) }})</div>
+<div>Funding / size</div><div>{{ v(r.funding_stage) }} / {{ v(r.size) }}</div>
+<div>Job</div><div>{% if r.job_url %}{{ r.job_title }} — {{ link(r.job_url) }} (posted {{ v(r.job_posted_at) }})<br>{{ v(r.job_requirements) }}; experience {{ v(r.experience_level) }}{% else %}<span class="unknown">{{ NO_OPENING }}</span>{% endif %}</div>
+<div>Signals</div><div>{% for s in r.signals %}<div>{{ 'Verified hiring' if s.verified_hiring else 'Inferred' }}: {{ s.summary }} — {{ link(s.url) }} ({{ v(s.signal_date) }})</div>{% else %}<span class="muted">none</span>{% endfor %}</div>
+<div>Product / tech alignment</div><div>{{ v(r.tech_alignment) }}</div>
+<div>Sponsorship</div><div>{{ v(r.sponsorship) }}</div>
+<div>Start-date fit</div><div>{{ v(r.start_compat) }}</div>
+<div>Contact</div><div>{{ v(r.contact_name) }}, {{ v(r.contact_role) }} — profile {{ link(r.profile_url) }}</div>
+<div>Professional email</div><div>{{ v(r.contact_email) }} {% if r.verified_at %}<span class="tag">found on source {{ r.verified_at[:10] }}</span>{% else %}<span class="warn">not found on a source yet</span>{% endif %}</div>
+<div>Sources</div><div class="small">
+Discovered via {{ r.discovery_platform }}: {{ link(r.discovery_url) }} (first discovered {{ v((r.first_discovered or '')[:10]) }})<br>
+Official website: {{ link(r.website) }}<br>
+Job posting: {% if r.job_url %}{{ link(r.job_url) }}{% else %}<span class="muted">none (no public opening)</span>{% endif %}<br>
+Email found at: {{ link(r.email_source_url) }}<br>
+Identity source: {{ link(r.profile_url or r.email_source_url) }} &middot; Role source: {{ link(r.role_source_url) }}<br>
+{% for s in r.signals %}Signal: {{ s.summary }} — {{ link(s.url) }} (published {{ v(s.signal_date) }})<br>{% endfor %}
+{% if r.source_excerpt %}Excerpt (untrusted page text): <q>{{ r.source_excerpt }}</q>{% else %}<span class="muted">No saved excerpt.</span>{% endif %}</div>
+<div>Verification</div><div><table class="compact">{% for c in r.checks %}<tr><td>{{ c.check }}</td>
+<td>{% if c.ok is sameas true %}<span class="tag">yes</span>{% elif c.ok is sameas false %}<span class="warn">no</span>{% else %}<span class="unknown">n/a</span>{% endif %}</td>
+<td>{{ c.label }}{% if c.url %} — {{ link(c.url, 'source') }}{% endif %}</td></tr>{% endfor %}</table>
+<span class="small muted">Finding an address on a public page is a source check only; it does not prove identity or deliverability.</span></div>
+<div>Why this person</div><div>{{ v(r.contact_reason) }}</div>
+<div>Match</div><div>{{ v(r.match_score) }} — {% for m in r.match_reasons %}{{ m }}; {% endfor %}</div>
+<div>Verify before sending</div><div class="warn">{% for u in r.uncertainties %}<div>{{ u }}</div>{% else %}company, posting, contact and address{% endfor %}</div>
+<div>Resume</div><div>{% if r.resume_sha256 %}{{ r.resume_path }} ({{ r.resume_version }}, sha256 {{ r.resume_sha256[:16] }}) — <a href="/resume-file/{{ r.resume_sha256 }}" target="_blank">preview</a>{% else %}<span class="unknown">none</span>{% endif %}</div>
+<div>Attachment &amp; signature</div><div class="small">
+Resume: {% if r.resume_sha256 %}<a href="/resume-file/{{ r.resume_sha256 }}" target="_blank" rel="noopener">preview the exact PDF</a> (internal {{ r.resume_version }}, sha256 {{ r.resume_sha256[:16] }}){% else %}<span class="unknown">none bound</span>{% endif %}<br>
+Attachment filename: {{ v(r.attachment_name) }}<br>
+GitHub: {% if prof and prof.github %}{{ link(prof.github) }} {{ '(in signature)' if r.body and prof.github in r.body else '' }}{% else %}<span class="unknown">not confirmed</span>{% endif %}<br>
+LinkedIn: {% if prof and prof.linkedin %}{{ link(prof.linkedin) }} {{ '(in signature)' if r.body and prof.linkedin in r.body else '' }}{% else %}<span class="unknown">not confirmed</span>{% endif %}<br>
+Gmail draft: {% if r.draft_id %}{{ link(r.draft_link, 'open draft ' ~ r.draft_id) }} —
+{% if r.draft_check and r.draft_check.ok %}<span class="tag">attachment and text verified {{ (r.draft_verified_at or '')[:16] }}</span>{% elif r.draft_check %}<span class="warn">{{ r.draft_check.problems|join('; ') }}</span>{% else %}<span class="unknown">not checked yet</span>{% endif %}
+{% else %}<span class="muted">not created: Gmail drafts wait for your authorization (local preview only)</span>{% endif %}</div>
+{% if r.sent_at %}<div>Actually sent</div><div>{{ r.sent_at }} to {{ r.sent_to }} — "{{ r.sent_subject }}"</div>{% endif %}
+</div>
+{% if r.sent_status != 'SENT' %}
+<form method="post" action="/outreach/{{ r.id }}/save"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="version" value="{{ r.version }}">
+<p>To <input type="email" name="to" value="{{ r.contact_email or '' }}" size="40"> Subject <input type="text" name="subject" value="{{ r.subject or '' }}" size="70"></p>
+<textarea name="body">{{ r.body or '' }}</textarea>
+<p><button>Save (validates; syncs the Gmail draft only if Gmail still holds the last synced text)</button></p></form>
+<details><summary class="muted">Correct company information</summary>
+<form method="post" action="/outreach/{{ r.id }}/company"><input type="hidden" name="csrf" value="{{ csrf }}">
+{% for k in ['careers_url','linkedin_url','country','location','size','funding_stage','product','sponsorship'] %}<p>{{ k }} <input type="text" name="{{ k }}" value="{{ r[k] or '' }}" size="80"></p>{% endfor %}
+<button>Save company</button></form></details>
+{% else %}<pre>{{ r.sent_body }}</pre>{% endif %}
+</details>
+{% else %}<p class="muted">No outreach records for this filter.</p>{% endfor %}
+{% endif %}
+{% endblock %}

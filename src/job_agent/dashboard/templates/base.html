@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Job Search Dashboard</title>
+<style>
+:root{--bg:#f7f8fa;--card:#fff;--line:#e5e7eb;--ink:#1f2937;--muted:#6b7280;--accent:#2563eb}
+body{font:14px/1.45 system-ui,Segoe UI,sans-serif;margin:0;color:var(--ink);background:var(--bg)}
+nav{background:#fff;border-bottom:1px solid var(--line);padding:6px 16px;display:flex;gap:2px;flex-wrap:wrap}
+nav a{color:#374151;text-decoration:none;padding:6px 10px;border-radius:6px}
+nav a.on{background:#eef2ff;color:var(--accent);font-weight:600}nav a:hover{background:#f3f4f6}
+main{padding:16px 20px;max-width:1400px}
+h2{margin:4px 0 12px;font-size:20px}h3{margin:0 0 8px;font-size:15px}
+a{color:var(--accent)}
+.flash{background:#eff6ff;border:1px solid #bfdbfe;padding:8px 12px;border-radius:8px;margin-bottom:12px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:14px}
+.panel.attention{border-color:#fcd34d;background:#fffbeb}
+.head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.inline{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap}
+.progress-row{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.bar{height:10px;background:#eef0f3;border-radius:6px;overflow:hidden;margin-bottom:12px}
+.bar span{display:block;height:100%;background:#16a34a}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-bottom:12px}
+.kpi{border:1px solid var(--line);border-radius:8px;padding:8px 10px}.kpi span{color:var(--muted);font-size:12px}
+.kpi b{display:block;font-size:22px}.kpi.done b{color:#15803d}.kpi.ready b{color:var(--accent)}.kpi.unk b{color:#b45309}
+.row-card{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:8px 0;border-top:1px solid #fde68a}
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;background:#f3f4f6;white-space:nowrap}
+.pill.ready{background:#dbeafe;color:#1d4ed8}.pill.done{background:#dcfce7;color:#166534}
+.pill.unk{background:#fef3c7;color:#92400e}.pill.prep{background:#f3e8ff;color:#6b21a8}
+.pill.sub{background:#e0f2fe;color:#075985}.pill.blk,.pill.off{background:#f3f4f6;color:#6b7280}
+.pill.tier{background:#f1f5f9;color:#334155;font-weight:600}
+.small{font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.tile{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px}
+.tile b{display:block;font-size:24px}
+table{border-collapse:collapse;width:100%;background:#fff}
+th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:#f9fafb;font-weight:600;font-size:12px;color:#4b5563}
+table.compact td,table.compact th{padding:5px 8px}table.split{max-width:560px}
+details.card{background:#fff;border:1px solid var(--line);border-radius:8px;margin:8px 0;padding:8px 12px}
+details.card summary,details summary{cursor:pointer}details.card summary{font-weight:600}
+.tag{display:inline-block;padding:1px 7px;border-radius:10px;font-size:12px;background:#eef;margin-right:4px}
+.ACTIVE_HIRING{background:#d9f5df}.HIRING_SIGNALS{background:#fff1cc}.EXPLORATORY_OUTREACH{background:#e8e6ff}
+.unknown{color:#9a3412;font-style:italic}.warn{color:#b42318}
+textarea{width:100%;min-height:220px;font:13px/1.4 ui-monospace,Consolas,monospace}
+input[type=text],input[type=email],input[type=date],select{padding:4px 6px;min-width:150px;border:1px solid #d1d5db;border-radius:6px}
+.kv{display:grid;grid-template-columns:200px 1fr;gap:2px 10px}
+.muted{color:var(--muted)}iframe{width:100%;height:520px;border:1px solid #ccc}
+button{padding:5px 12px;cursor:pointer;border:1px solid #d1d5db;background:#fff;border-radius:6px}
+button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}button:disabled{opacity:.5;cursor:default}
+.refresh-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:10px}
+.refresh-box{border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.refresh-head{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px}.refresh-head form{margin-left:auto}
+#autorefresh{position:fixed;right:16px;bottom:16px;background:#1f2937;color:#fff;padding:8px 12px;border-radius:8px;display:none;gap:8px;align-items:center;z-index:9}
+#autorefresh button{background:#fff;border-color:#fff}
+</style><script src="/static/autorefresh.js" defer></script></head><body data-changes="{{ changes_token or '' }}">
+<nav>{% for href, label in NAV %}<a href="{{ href }}" class="{{ 'on' if path == href else '' }}">{{ label }}</a>{% endfor %}</nav>
+<main>{% if flash %}<div class="flash">{{ flash }}</div>{% endif %}
+{% for a in gmail_alerts or [] %}<div class="flash" style="background:#fff4e5;border-color:#f0b35a">Gmail {{ a.purpose }}: {{ a.message }}. Re-authorize with <code>{{ a.command }}</code></div>{% endfor %}{% block body %}{% endblock %}</main>
+<div id="autorefresh" role="status"><span>New records are available.</span><button type="button" id="autorefresh-go">Refresh</button></div>
+</body></html>

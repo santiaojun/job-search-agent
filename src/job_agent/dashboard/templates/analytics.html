@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block body %}
+<h2>Analytics</h2>
+<h3>Applications</h3><table><tr><th>Status</th><th>Count</th></tr>{% for r in apps %}<tr><td>{{ r.status }}</td><td>{{ r.n }}</td></tr>{% endfor %}</table>
+<h3>Outreach</h3><table><tr><th>Category</th><th>Sent</th><th>Reply</th><th>Count</th></tr>{% for r in outreach %}<tr><td>{{ r.category }}</td><td>{{ r.sent_status }}</td><td>{{ r.reply_status }}</td><td>{{ r.n }}</td></tr>{% else %}<tr><td colspan="4" class="muted">none</td></tr>{% endfor %}</table>
+<h3>Discovered jobs</h3><table><tr><th>Status</th><th>Count</th></tr>{% for r in jobs %}<tr><td>{{ r.status }}</td><td>{{ r.n }}</td></tr>{% endfor %}</table>
+<h3>By source</h3>
+<table><tr><th>Job source</th><th>Discovered jobs</th><th>Confirmed applications</th><th>OA invitations</th><th>Interviews</th><th>Response rate</th></tr>
+{% for r in by_source.jobs %}<tr><td>{{ r.source }}</td><td>{{ r.discovered }}</td><td>{{ r.confirmed }}</td><td>{{ r.oa }}</td><td>{{ r.interviews }}</td><td>{{ r.response_rate }}</td></tr>{% else %}<tr><td colspan="6" class="muted">none</td></tr>{% endfor %}</table>
+<table><tr><th>Outreach source</th><th>Records</th><th>Emails sent (by you)</th><th>Replies</th><th>Reply rate</th></tr>
+{% for r in by_source.outreach %}<tr><td>{{ r.source }}</td><td>{{ r.records }}</td><td>{{ r.sent }}</td><td>{{ r.replied }}</td><td>{{ r.reply_rate }}</td></tr>{% else %}<tr><td colspan="5" class="muted">none</td></tr>{% endfor %}</table>
+<p class="small muted">Response rate = jobs with an OA invitation or interview / confirmed applications. OA and interview counts need Gmail read access (not authorized yet).</p>
+{% endblock %}

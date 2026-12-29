@@ -1,0 +1,5 @@
+{% macro v(x) %}{% if x is none or x == '' %}<span class="unknown">Unknown</span>{% else %}{{ x }}{% endif %}{% endmacro %}
+{% macro link(url, text=None) %}{% if url %}<a href="{{ url }}" target="_blank" rel="noopener noreferrer">{{ text or url }}</a>{% else %}<span class="unknown">Unknown</span>{% endif %}{% endmacro %}
+{% macro jobsrc(s) %}<details><summary class="small">{{ s.platform }}</summary><div class="small">
+Original listing: {{ link(s.listing_url, 'listing') }}<br>Official application: {{ link(s.apply_url, 'apply page') }}<br>
+Posted: {{ v(s.posted_at) }} &middot; Discovered: {{ v(s.discovered_at) }}<br>Last availability check: {{ v(s.last_checked) }}</div></details>{% endmacro %}

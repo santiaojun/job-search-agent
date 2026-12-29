@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% block body %}
+<h2>Resources <span class="muted">(read-only; refresh the page to update; nothing polls in the background)</span></h2>
+<div class="grid">
+<div class="tile">Available RAM<b>{{ r.available_gb if r.available_gb is not none else "?" }} GB</b><span class="muted">of {{ r.total_gb or "?" }} GB</span></div>
+<div class="tile">Mode<b>{{ r.tier }}</b><span class="muted">{{ r.message }}</span></div>
+<div class="tile">Application tabs allowed now<b>{{ r.max_tabs }}</b><span class="muted">daily target stays {{ target }}</span></div>
+{% for d, v in r.disks.items() %}<div class="tile">Free on {{ d }}<b>{{ v.free_gb }} GB</b><span class="muted">of {{ v.total_gb }} GB</span></div>{% endfor %}
+</div>
+<p class="muted">Thresholds (GB available): more than {{ tiers.five_tabs }}: 5 tabs; {{ tiers.three_tabs }} to {{ tiers.five_tabs }}: 3 tabs; {{ tiers.one_tab }} to {{ tiers.three_tabs }}: 1 tab and background tasks suspended; {{ tiers.pause }} to {{ tiers.one_tab }}: checkpoint and pause new work; below {{ tiers.pause }}: non-essential project workers stop (state kept).</p>
+<h3>Current execution phase</h3>
+{% if r.phases %}<table><tr><th>Phase</th><th>Process</th><th>Since</th></tr>{% for p in r.phases %}<tr><td>{{ p.phase }}</td><td>{{ p.pid }}</td><td>{{ p.since }}</td></tr>{% endfor %}</table>{% else %}<p class="muted">Idle: no project phase is running.</p>{% endif %}
+<h3>Paused tasks</h3>
+{% if r.paused %}<table><tr><th>Task</th><th>Reason</th><th>At</th></tr>{% for k, v in r.paused.items() %}<tr><td>{{ k }}</td><td>{{ v.reason }}</td><td>{{ v.at }}</td></tr>{% endfor %}</table>{% else %}<p class="muted">None.</p>{% endif %}
+<h3>Checkpoints (resumable work)</h3>
+{% if r.checkpoints %}<table><tr><th>Task</th><th>Status</th><th>Done</th><th>Pending</th><th>Updated</th><th>Note</th></tr>{% for c in r.checkpoints %}<tr><td>{{ c.task }}</td><td>{{ c.status }}</td><td>{{ c.done }}</td><td>{{ c.pending }}</td><td>{{ c.updated }}</td><td>{{ c.reason }}</td></tr>{% endfor %}</table>{% else %}<p class="muted">None yet.</p>{% endif %}
+<h3>Project processes</h3>
+{% if r.processes %}<table><tr><th>PID</th><th>Kind</th><th>Memory</th><th>Command</th></tr>{% for p in r.processes %}<tr><td>{{ p.pid }}</td><td>{{ p.kind }}</td><td>{{ p.mb }} MB</td><td><code>{{ p.cmd }}</code></td></tr>{% endfor %}</table>{% else %}<p class="muted">None besides this dashboard.</p>{% endif %}
+<p class="muted">Only this project's own processes are listed (Python running job_agent, Chrome on the project profile folder). Your own Chrome and other programs are never listed or stopped.</p>
+{% endblock %}

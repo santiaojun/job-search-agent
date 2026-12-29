@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Careers - Platform Engineer - Example Robotics</title>
+<style>[role=listbox]{border:1px solid #888;margin:2px 0}[role=listbox][hidden]{display:none}[role=option]{padding:2px}</style>
+</head>
+<body>
+<!-- Synthetic careers form with native and custom widgets (generic adapter). Fictional company, no real data. -->
+<h1>Platform Engineer</h1><p>Example Robotics, San Jose, California, United States</p>
+<form id="apply">
+  <p><label for="fn">First name *</label> <input id="fn" required></p>
+  <p><label for="ln">Last name *</label> <input id="ln" required></p>
+  <p><label for="em">Email *</label> <input id="em" type="email" required></p>
+  <p><label for="cv">Resume *</label> <input id="cv" type="file" required></p>
+  <p><label for="country">Country *</label>
+    <select id="country" required><option value="">Select...</option><option>Canada</option>
+      <option>United States</option><option>United Kingdom</option></select></p>
+  <!-- searchable combobox (react-select style): options appear as you type -->
+  <div class="field"><label for="city">Location (City) *</label>
+    <input id="city" role="combobox" aria-controls="lb-city" aria-expanded="false" aria-required="true" autocomplete="off">
+    <div id="lb-city" role="listbox" hidden></div></div>
+  <!-- button-style accessible dropdown -->
+  <div class="field"><label id="rl" for="reloc">Are you willing to relocate? *</label>
+    <div id="reloc" role="combobox" tabindex="0" aria-controls="lb-reloc" aria-required="true" aria-expanded="false">Select...</div>
+    <div id="lb-reloc" role="listbox" hidden><div role="option">Yes</div><div role="option">No</div></div></div>
+  <!-- custom dropdown whose options are ambiguous for the saved answer: must be left to the human -->
+  <div class="field"><label for="office">State</label>
+    <div id="office" role="combobox" tabindex="0" aria-controls="lb-office" aria-expanded="false">Select...</div>
+    <div id="lb-office" role="listbox" hidden><div role="option">California - North</div><div role="option">California - South</div></div></div>
+  <fieldset><legend>Are you open to hybrid work? *</legend>
+    <label><input type="radio" name="hyb" value="y" required> Yes</label>
+    <label><input type="radio" name="hyb" value="n"> No</label></fieldset>
+  <p><label><input type="checkbox" name="remote" id="remote"> I am open to remote work</label></p>
+  <p><label for="ja">What is your Japanese language proficiency? *</label>
+    <select id="ja" required><option value="">Select...</option><option>Native</option><option>Fluent</option>
+      <option>Conversational</option><option>Basic</option><option>None</option></select></p>
+  <p><label for="next">What are you looking for in your next position? *</label> <textarea id="next" required></textarea></p>
+  <p><label for="sp">Will you now or in the future require visa sponsorship to work in the United States? *</label>
+    <select id="sp" required><option value="">Select...</option><option>Yes</option><option>No</option></select></p>
+  <p><button type="submit">Submit application</button></p>
+</form>
+<script>
+const CITIES = ['San Jose, California, United States', 'San Jose, Costa Rica', 'San Diego, California, United States'];
+const city = document.getElementById('city'), lbc = document.getElementById('lb-city');
+city.addEventListener('input', () => {
+  const v = city.value.toLowerCase();
+  lbc.innerHTML = '';
+  CITIES.filter(c => v && c.toLowerCase().includes(v)).forEach(c => {
+    const o = document.createElement('div'); o.setAttribute('role', 'option'); o.textContent = c;
+    o.addEventListener('click', () => { city.value = c; lbc.hidden = true; city.setAttribute('aria-expanded', 'false'); });
+    lbc.appendChild(o);
+  });
+  lbc.hidden = !lbc.children.length; city.setAttribute('aria-expanded', String(!lbc.hidden));
+});
+for (const [id, lb] of [['reloc', 'lb-reloc'], ['office', 'lb-office']]) {
+  const btn = document.getElementById(id), list = document.getElementById(lb);
+  btn.addEventListener('click', () => { list.hidden = !list.hidden; btn.setAttribute('aria-expanded', String(!list.hidden)); });
+  list.querySelectorAll('[role=option]').forEach(o => o.addEventListener('click', () => {
+    btn.textContent = o.textContent; list.hidden = true; btn.setAttribute('aria-expanded', 'false'); }));
+}
+window.CONFIRM_TEXT = 'Thanks for applying! Your application was successfully submitted.';
+</script>
+<script src="/common.js"></script>
+</body></html>

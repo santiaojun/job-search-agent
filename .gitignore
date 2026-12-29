@@ -1,0 +1,72 @@
+# ---- Secrets ----
+.env
+.env.*
+!.env.example
+*.token
+*.cookies
+credentials*.json
+token*.json
+client_secret*.json
+
+# ---- Databases ----
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+*.sqlite3-*
+
+# ---- Logs ----
+*.log
+logs/
+
+# ---- Personal data and runtime output: never commit ----
+/PLAN.md
+/USER_CONFIRMATION.md
+/APPLICATION_PROFILE.md
+/APPLICATION_REVIEW*.md
+/OVERNIGHT_PILOT_REPORT*.md
+/DAILY_REVIEW*.md
+/profile/
+/data/
+/runs/
+/reports/
+/baseline/
+/browser_profiles/
+/evidence_cache/
+/startup_outreach/
+/jobhunters/
+/exports/
+/templates/master.tex
+/skills/resume-tailoring/
+*.pdf
+*.docx
+*.tex.bak
+*[Tt]ranscript*.pdf
+*[Tt]ranscript*.txt
+*[Tt]ranscript*.json
+*[Tt]ranscript*.csv
+*[Tt]ranscript*.png
+*[Tt]ranscript*.jpg
+*[Tt]ranscript*.docx
+*[Tt]ranscript*.html
+
+# ---- Tooling ----
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
+.coverage
+htmlcov/
+/.tmp/
+.claude/settings.local.json
+
+# LaTeX build products
+*.aux
+*.out
+*.fls
+*.fdb_latexmk
+*.synctex.gz

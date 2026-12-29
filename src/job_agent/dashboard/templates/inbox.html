@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block body %}
+<h2>Inbox &amp; OA</h2>
+{% if not mail_enabled %}<p class="muted">Gmail reading is not enabled; this shows what is already stored.</p>{% endif %}
+<table><tr><th>Kind</th><th>Company</th><th>Role</th><th>Platform</th><th>Deadline (UTC)</th><th>Status</th><th>Job</th><th>Received</th></tr>
+{% for r in rows %}<tr><td>{{ r.kind }}</td><td>{{ r.company or '' }}</td><td>{{ r.role or '' }}</td><td>{{ r.platform or '' }}</td>
+<td>{{ r.deadline_utc or '' }} <span class="muted">{{ r.deadline_note or '' }}</span></td><td>{{ r.status }}</td><td><code>{{ r.job_id or '' }}</code></td><td>{{ r.received_at or '' }}</td></tr>
+{% else %}<tr><td colspan="8" class="muted">No mail events stored.</td></tr>{% endfor %}</table>
+{% endblock %}

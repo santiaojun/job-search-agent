@@ -1,0 +1,154 @@
+# Job sources and their access status (re-checked 2026-12-14; robots.txt read with a generic User-Agent).
+# permitted: yes            automated read-only GET allowed (documented public API, published feed/list/sitemap)
+#            manual_export  the user exports data in their own browser; the agent only imports the file
+#            manual_import  no permitted automated path; copy postings into a CSV and run `import-leads`
+#            unverified     not used until checked
+# access (report label):    automated | manual_export | manual_import | blocked | unsupported
+# Robots/terms notes are summaries of what was checked, not legal advice. Re-check when a site changes.
+# Timestamps: only an ATS API's stated publication time counts as "published"; every list/aggregator date is an
+# aggregator listing time (a lower bound on age), and updated/lastmod stamps never count (see freshness.py).
+sources:
+  - {id: manual, kind: manual_import, permitted: yes, access: manual_import, notes: "JSON/CSV the user pastes or exports"}
+  - id: greenhouse_api
+    kind: ats_feed
+    permitted: yes
+    access: automated
+    notes: "Greenhouse Job Board API (boards-api.greenhouse.io), public and documented for listing jobs; no auth. first_published = publication (high confidence); updated_at kept separately"
+  - id: lever_api
+    kind: ats_feed
+    permitted: yes
+    access: automated
+    notes: "Lever Postings API (api.lever.co / api.eu.lever.co), public and documented; jobs.lever.co robots: search=yes, ai-train=no (no training is done). createdAt = publication (medium confidence)"
+  - id: ashby_api
+    kind: ats_feed
+    permitted: yes
+    access: automated
+    notes: "Ashby public Posting API (api.ashbyhq.com/posting-api); jobs.ashbyhq.com robots disallows /api/ on that host, which is not used. publishedAt = publication (high confidence)"
+  - id: smartrecruiters_api
+    kind: ats_feed
+    permitted: yes
+    access: automated
+    notes: "SmartRecruiters public Posting API (api.smartrecruiters.com/v1/companies/{id}/postings), documented, no key (checked 2026-12-17). releasedDate = publication (high). Descriptions need one detail GET per in-scope posting (<= 40 per board per CA day, cached)."
+  - id: recruitee_api
+    kind: ats_feed
+    permitted: yes
+    access: automated
+    notes: "Recruitee public careers-site API ({company}.recruitee.com/api/offers/), no key (checked 2026-12-17). published_at = publication (high)."
+  - id: company_career_pages
+    kind: ats_feed
+    permitted: yes
+    access: automated
+    notes: "Official employer boards in config/boards.yaml + profile/boards.yaml via the three APIs above; `probe-boards` looks up an employer's public Greenhouse/Lever/Ashby board for top aggregator leads (bounded, cached). Employer-hosted pages are fetched only when robots.txt allows. Workday has no public listing API: identity check only, JD by manual paste."
+  - id: newgrad_jobs
+    url: "https://www.newgrad-jobs.com/"
+    countries: [US]
+    permitted: manual_export
+    access: manual_export
+    notes: "robots.txt allows crawling (re-checked 2026-12-14), but listings are an embedded third-party Airtable view with no public feed. Do not scrape the embed; download the view as CSV in your browser and run `import-newgrad --file <csv>`. Its dates are aggregator listing times. Every row is verified against the official employer/ATS page before use."
+  - id: simplify_newgrad
+    kind: github_listings
+    url: "https://raw.githubusercontent.com/SimplifyJobs/New-Grad-Positions/dev/.github/scripts/listings.json"
+    countries: [US, CA]
+    permitted: yes
+    access: automated
+    early_career: true
+    notes: "Public GitHub repo (checked 2026-12-08): the structured file its README is generated from. One GET per LA day (disk-cached). Rows link to the employer's own ATS posting, which is verified and whose official JD replaces the title-only row before selection. date_posted = list date (aggregator), never publication. The list's sponsorship column is ignored. No license file: read for personal job search only, never redistributed."
+  - id: newgrad_2027
+    kind: github_listings
+    url: "https://raw.githubusercontent.com/vanshb03/New-Grad-2027/dev/.github/scripts/listings.json"
+    countries: [US, CA]
+    permitted: yes
+    access: automated
+    early_career: true
+    notes: "github.com/vanshb03/New-Grad-2027 (MIT license, checked 2026-12-14): structured listings.json the README is generated from; one GET per LA day from raw.githubusercontent.com. Every row's link is a go.vansh.nyc short link and go.vansh.nyc/robots.txt disallows all crawling, so links are NEVER resolved automatically. Rows are leads, deduplicated against official ATS postings by company + title + country (and by ATS key when known); unmatched rows stay leads you can open by hand. date_posted = list date (aggregator); GitHub commit times are not used."
+  - id: tokyodev
+    kind: atom_feed
+    url: "https://www.tokyodev.com/jobs/atom.xml"
+    countries: [JP]
+    permitted: yes
+    access: automated
+    notes: "Atom feed advertised in the <head> of tokyodev.com/jobs; robots.txt allows / (disallows /c/ and /frames/ only; re-checked 2026-12-14). One GET per LA day. Only the newest ~20 postings, linking to TokyoDev pages (applications go through TokyoDev), so rows are leads: UNVERIFIED until you add the employer's official URL or board. <published> = TokyoDev listing time (aggregator)."
+  - id: japan_dev
+    kind: sitemap_leads
+    url: "https://japan-dev.com/sitemap.xml"
+    countries: [JP]
+    permitted: yes
+    access: automated
+    notes: "robots.txt allows crawling and names sitemap.xml (re-checked 2026-12-14). Only the sitemap is read (one index + its child sitemap per LA day); job pages are client-rendered and are not fetched. Rows are leads titled from the URL slug, undated (<lastmod> is a modification time). For a full posting, copy it into templates/manual_import_template.csv and run `import-leads --source japan_dev --country JP --file <csv>`."
+  - {id: handshake, url: "https://joinhandshake.com/", countries: [US], permitted: manual_import, access: manual_import, notes: "login required; never automated"}
+  - {id: linkedin, url: "https://www.linkedin.com/jobs/", countries: [US, NL, IE, CA, UK, DE], permitted: manual_import, access: blocked, notes: "robots.txt disallows / for generic agents and the user agreement forbids scraping (re-checked 2026-12-14). Not automated. Copy postings into the manual CSV and run `import-leads --source linkedin`. A future option, after Gmail authorization: read LinkedIn job-alert emails you already receive."}
+  - {id: indeed, url: "https://www.indeed.com/", countries: [US, CA, UK, DE, NL, IE, JP], permitted: manual_import, access: blocked, notes: "robots.txt disallows /job/ and /jobs/<country> paths and the terms forbid scraping; no public listing API (re-checked 2026-12-14). Manual import only."}
+  - {id: wellfound, url: "https://wellfound.com/", countries: [US], permitted: manual_import, access: manual_import, notes: "robots.txt allows public job pages, but there is no public API and the terms forbid automated collection; pages sit behind bot protection (checked 2026-12-14). Manual import only."}
+  - {id: welcome_to_the_jungle, url: "https://www.welcometothejungle.com/", countries: [US, NL, DE, UK], permitted: manual_import, access: manual_import, notes: "robots.txt disallows search/query URLs (`/*?`, `*/jobs?query=*`); no public listing API verified (checked 2026-12-14). Manual import only."}
+  - {id: simplify, url: "https://simplify.jobs/", countries: [US], permitted: manual_import, access: unsupported, notes: "The site refused our TLS handshake (2026-12-14) and has no public listing API; the Simplify GitHub list above is the automated path."}
+  - {id: jobright, url: "https://jobright.ai/", countries: [US], permitted: unverified, access: unsupported}
+  - {id: englishjobsingermany, url: "https://www.englishjobsingermany.com/", countries: [DE], permitted: unverified, access: unsupported}
+  - {id: make_it_in_germany, url: "https://www.make-it-in-germany.com/", countries: [DE], permitted: unverified, access: unsupported}
+  - {id: welcome_to_nl, url: "https://www.welcome-to-nl.nl/", countries: [NL], permitted: unverified, access: unsupported}
+  # ---- regional / graduate boards (audited 2026-12-17; sources/regional_boards.py). "Board-native" rows keep the
+  # board's own stated publication date (medium confidence, labelled "board date", never an ATS date) and count as
+  # open while the board's feed lists them. Every eligibility rule applies unchanged.
+  - id: arbeitnow
+    kind: arbeitnow_api
+    url: "https://www.arbeitnow.com/api/job-board-api"
+    countries: [DE]
+    permitted: yes
+    access: automated
+    notes: "Documented free public job-board API (no key). 3 pages (~300 newest) per scan slot, 1 req/s. created_at = board publication time (medium). Postings live on Arbeitnow (board-native)."
+  - id: jobbank
+    kind: jobbank_atom
+    url: "https://www.jobbank.gc.ca/jobsearch/feed/jobSearchRSSfeed"
+    countries: [CA]
+    permitted: yes
+    access: automated
+    notes: "Government of Canada Job Bank search Atom feeds (advertised on search pages); robots.txt Crawl-delay 5 is honoured per host. 10 technical search terms, sorted by date. Entry <updated> = posting date on the board (medium). Most postings are Canadian employers that require existing work authorization; the classifier still applies."
+  - id: magnet_me
+    kind: magnet_sitemap
+    url: "https://magnet.me/sitemaps/en-opportunities.xml"
+    countries: [NL]
+    permitted: yes
+    access: automated
+    notes: "Published sitemap (named in robots.txt) + schema.org JobPosting JSON-LD on each opportunity page. Only URLs with lastmod <= 7 days and a technical, non-senior slug; <= 40 detail pages per CA day, robots.txt checked per URL, 2 s per request. datePosted = board publication (medium); monthsOfExperience is kept as a stated requirement."
+  - id: jobthing
+    kind: jobthing_sitemap
+    url: "https://jobthing.nl/sitemap/jobs.xml"
+    countries: [NL]
+    permitted: yes
+    access: automated
+    notes: "Published jobs sitemap; robots.txt disallows /api/, /jobs? and ?page= which are never requested. JobThing aggregates other employers' postings, so rows are LEADS (datePosted = listing date, lower bound) and need the employer's own posting before selection. <= 20 detail pages per CA day."
+  - id: europevisajobs
+    kind: europevisajobs_feed
+    url: "https://europevisajobs.com/feed.json"
+    countries: [UK, NL, DE, IE]
+    permitted: yes
+    access: automated
+    notes: "Bulk JSON feed offered for reuse (CC BY 4.0; robots.txt invites feed use; ~1 req/s). Rows are LEADS to the employer's own ATS posting (most link to Greenhouse/Ashby/Lever and are verified there). The sponsor-register evidence concerns the employer, not the job: kept as a note, never as sponsorship confirmation. Also used to find new official employer boards (`probe-boards`)."
+  - {id: trademe, url: "https://www.trademe.co.nz/a/jobs", countries: [NZ], permitted: unverified, access: unsupported, notes: "Official API needs a free developer key registered by the user (not done). No scraping."}
+  - {id: seek_nz, url: "https://www.seek.co.nz/", countries: [NZ], permitted: manual_import, access: blocked, notes: "Terms forbid automated collection. Use SEEK email job alerts; import postings manually."}
+  - {id: prosple, url: "https://nz.prosple.com/", countries: [NZ, AU], permitted: manual_import, access: manual_import, notes: "No permitted feed found (2026-12-17). Email alerts / manual import."}
+  - {id: undutchables, url: "https://undutchables.nl/", countries: [NL], permitted: unverified, access: unsupported, notes: "Sitemap exists (2026-12-17) but postings are recruitment-agency roles, mostly non-technical; not wired."}
+  - {id: germantechjobs, url: "https://germantechjobs.de/", countries: [DE], permitted: manual_import, access: manual_import, notes: "No public feed/API verified; email alerts."}
+  - {id: stepstone, url: "https://www.stepstone.de/", countries: [DE], permitted: manual_import, access: blocked, notes: "Terms forbid scraping; bot protection. Email alerts only."}
+  - {id: irishjobs, url: "https://www.irishjobs.ie/", countries: [IE], permitted: manual_import, access: blocked, notes: "StepStone group; terms forbid scraping. Email alerts only."}
+  - {id: jobs_ie, url: "https://www.jobs.ie/", countries: [IE], permitted: manual_import, access: blocked, notes: "Terms forbid scraping. Email alerts only."}
+  - {id: gradireland, url: "https://www.gradireland.com/", countries: [IE], permitted: manual_import, access: manual_import, notes: "No public feed found (2026-12-17). Email alerts / manual import."}
+  - {id: eluta, url: "https://www.eluta.ca/", countries: [CA], permitted: manual_import, access: manual_import, notes: "No public API; email alerts."}
+  - {id: talentegg, url: "https://talentegg.ca/", countries: [CA], permitted: unverified, access: unsupported, notes: "Site offline when checked (2026-12-17)."}
+  - {id: careercross, url: "https://www.careercross.com/", countries: [JP], permitted: manual_import, access: manual_import, notes: "No public feed; email alerts."}
+  - {id: bright_network, url: "https://www.brightnetwork.co.uk/", countries: [UK], permitted: manual_import, access: manual_import, notes: "Account-based; email alerts only."}
+  - {id: gradcracker, url: "https://www.gradcracker.com/", countries: [UK], permitted: unverified, access: unsupported, notes: "Sitemap available (2026-12-17); not wired yet (mostly engineering placements needing UK right to work)."}
+  - {id: targetjobs, url: "https://targetjobs.co.uk/", countries: [UK], permitted: manual_import, access: manual_import, notes: "No public feed; email alerts."}
+  - {id: eures, url: "https://eures.europa.eu/", countries: [NL, DE, IE], permitted: unverified, access: unsupported, notes: "No documented public search API found (2026-12-17)."}
+  - {id: firstengineer, url: "https://www.firstengineer.co.uk/", countries: [UK], permitted: unverified, access: unsupported, notes: "No feed found (2026-12-17)."}
+# Aggregators never count as an official application URL.
+aggregator_hosts: [newgrad-jobs.com, jobright.ai, simplify.jobs, linkedin.com, indeed.com, joinhandshake.com,
+                   glassdoor.com, wellfound.com, builtin.com, levels.fyi, ziprecruiter.com, intern-list.com,
+                   airtable.com, tokyodev.com, japan-dev.com, go.vansh.nyc, welcometothejungle.com,
+                   europevisajobs.com, jobthing.nl, arbeitnow.co.uk, arbeitnow.nl, arbeitnow.de,
+                   seek.co.nz, seek.com.au, irishjobs.ie, jobs.ie, stepstone.de, gradireland.com, prosple.com]
+# ATS hosts the application engine may open (apply pages only, after official-URL verification)
+ats_hosts:
+  greenhouse: [boards.greenhouse.io, job-boards.greenhouse.io, job-boards.eu.greenhouse.io]
+  lever: [jobs.lever.co, jobs.eu.lever.co]
+  ashby: [jobs.ashbyhq.com]
+  workday: ["*.myworkdayjobs.com", "*.myworkdaysite.com"]

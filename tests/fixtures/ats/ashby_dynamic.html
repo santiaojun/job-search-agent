@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>AI Application Engineer @ Example Robotics</title></head>
+<body>
+<!-- Synthetic Ashby-like page whose form is rendered by script ~1.5 s after load (like Ashby's React app).
+     ?prefill=1 simulates values already present when the form is reopened (typed earlier or restored). -->
+<h1>AI Application Engineer (New Grad)</h1><p>Example Robotics · Tokyo, Japan</p>
+<div id="root"></div>
+<script>
+setTimeout(function () {
+  document.getElementById('root').innerHTML =
+    '<div class="ashby-application-form-container"><form class="ashby-application-form">' +
+    '<div class="_fieldEntry"><label class="_label _required_x" for="_systemfield_name">Name</label>' +
+    '<input id="_systemfield_name" name="_systemfield_name" type="text"></div>' +
+    '<div class="_fieldEntry"><label class="_label _required_x" for="_systemfield_email">Email</label>' +
+    '<input id="_systemfield_email" name="_systemfield_email" type="email"></div>' +
+    '<div class="_fieldEntry"><label class="_label _required_x" for="_systemfield_resume">Resume</label>' +
+    '<input id="_systemfield_resume" name="_systemfield_resume" type="file" style="display:none"></div>' +
+    '<button type="submit">Submit Application</button></form></div>';
+  if (new URLSearchParams(location.search).get('prefill')) {
+    document.getElementById('_systemfield_name').value = 'Alex Example';          // same as the saved answer
+    document.getElementById('_systemfield_email').value = 'typed.by.human@example.com';   // differs: keep it
+  }
+  var s = document.createElement('script'); s.src = '/common.js'; document.body.appendChild(s);
+}, 1500);
+</script>
+</body></html>

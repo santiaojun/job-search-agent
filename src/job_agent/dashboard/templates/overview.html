@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% block body %}
+<h2>Overview <span class="muted">({{ s.day }}, Los Angeles day)</span></h2>
+<p class="{{ 'warn' if res.tier in ('low','critical','emergency') else 'muted' }}">Resources: <b>{{ res.tier }}</b>, {{ res.message }}{% if res.phases %}; running: {% for p in res.phases %}{{ p.phase }}{% if not loop.last %}, {% endif %}{% endfor %}{% endif %}{% if res.paused %}; paused: {{ res.paused|length }} task(s){% endif %} (<a href="/resources">details</a>)</p>
+<section class="panel" id="refresh-panel" data-back="{{ path }}">{% include "refresh_panel.html" %}</section>
+<div class="grid">
+<div class="tile">Daily application target<b>{{ s.target }}</b></div>
+<div class="tile">Confirmed today<b>{{ s.confirmed_today }}</b><span class="muted">{{ s.confirmed_total }} in total</span></div>
+<div class="tile">Pending reviews<b>{{ s.pending_review }}</b></div>
+<div class="tile">Uncertain submissions<b class="{{ 'warn' if s.uncertain else '' }}">{{ s.uncertain }}</b></div>
+<div class="tile">Startup drafts to review<b>{{ s.startup_drafts }}</b></div>
+<div class="tile">Outreach replies<b>{{ s.replies }}</b></div>
+<div class="tile">Open OA deadlines<b>{{ s.oa_deadlines }}</b></div>
+<div class="tile">Interviews<b>{{ s.interviews }}</b></div>
+<div class="tile">Codex calls left today<b>{{ s.codex_left if s.codex_left is not none else '?' }}</b></div>
+<div class="tile">Availability<b style="font-size:18px">{{ s.availability or 'not set' }}</b><span class="muted">month only; exact day confirmed per form</span></div>
+</div>
+<p class="muted">Nothing here submits applications or sends email. Submit in the employer's form; send from Gmail.</p>
+{% endblock %}
