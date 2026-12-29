@@ -152,6 +152,30 @@ Daily use:
 | `python -m job_agent source-report` | which sources are automated, manual-only or blocked, and why |
 | `python -m job_agent dashboard` | local dashboard (needs the `dashboard` extra) |
 
+## Evaluation
+
+Two random samples of classified postings were labeled against their job descriptions. I checked the labels with
+AI assistance and confirmed each one myself. Each label answers: *"Would I apply to this, given my eligibility
+and target roles?"*
+
+| Round | Rules | Labeled | Agent rejected (correct) | Agent accepted (suitable) |
+|---|---|---|---|---|
+| 1 | old | 47 | 13 (13) | 34 (8) |
+| 2 | new | 48 | 29 (29) | 19 (1) |
+
+- **Round 1** misses came mostly from Senior titles not being used as a signal, failures to extract required
+  years, defense employers that imply a citizenship requirement, and missed language requirements.
+- **Fixes shipped:** Senior/Staff/Lead/Principal titles and 3+ *required* years are now hard rejects. Years that
+  are only "preferred" never reject.
+- **Round 2** used a fresh sample that had never been used for tuning before it was scored. The remaining misses
+  are clearance/citizenship and no-sponsorship wording, German-language requirements, closed postings, graduation
+  windows and non-engineering roles.
+
+**Takeaway:** there were no false rejections across 42 sampled rejections. The accept side is still too
+permissive and relies on human review. Don't compare the two rounds' agreement rates directly, because the
+samples have different reject ratios. Round 2 is now being used to diagnose further fixes, so the next
+measurement needs a new sample.
+
 ## Limitations
 
 - **Windows-first.** Helper scripts (`START.bat`, `scripts/*.ps1`) and some defaults assume Windows and
